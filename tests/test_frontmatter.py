@@ -52,6 +52,17 @@ class TestFrontmatter(unittest.TestCase):
         self.assertEqual(meta, {})
         self.assertTrue(body.startswith("# Just a heading"))
 
+    def test_sanitize_filename_guards_reserved_windows_names_and_control_chars(self):
+        self.assertEqual(sanitize_filename("CON"), "_CON")
+        self.assertEqual(sanitize_filename("nul"), "_nul")
+        self.assertEqual(sanitize_filename("COM1"), "_COM1")
+        self.assertEqual(sanitize_filename("Ch01\x00\x1fTest"), "Ch01_Test")
+
+    def test_parse_frontmatter_handles_inline_yaml_lists(self):
+        raw = '---\ntitle: "Test"\ntags: [BJT, "小訊號", \'Quiz 3\']\n---\nBody\n'
+        meta, _ = parse_frontmatter(raw)
+        self.assertEqual(meta["tags"], ["BJT", "小訊號", "Quiz 3"])
+
 
 if __name__ == "__main__":
     unittest.main()

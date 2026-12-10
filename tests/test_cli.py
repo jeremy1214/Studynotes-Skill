@@ -105,6 +105,38 @@ class TestCLI(unittest.TestCase):
             )
             self.assertIn("齊次方程解法", out_md.read_text(encoding="utf-8"))
 
+    def test_run_cli_save_strips_bom_and_accepts_utf8_stdin(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            vault = tmp_path / "Vault"
+            bom_file = tmp_path / "bom_body.md"
+            bom_file.write_bytes("\ufeff> [!abstract] 核心觀念\n> BOM 測試\n".encode("utf-8"))
+
+            r1 = subprocess.run(
+                [
+                    sys.executable, str(RUN_CLI), "save",
+                    "--vault", str(vault),
+                    "--semester", "大二上", "--course", "電子學1", "--type", "chapter",
+                    "--title", "BOM 測試", "--content-file", str(bom_file),
+                ],
+                cwd=str(tmp_path), capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            saved1 = Path(json.loads(r1.stdout)["saved_path"])
+            self.assertNotIn("\ufeff", saved1.read_text(encoding="utf-8"))
+
+            r2 = subprocess.run(
+                [
+                    sys.executable, str(RUN_CLI), "save",
+                    "--vault", str(vault),
+                    "--semester", "大二上", "--course", "電子學1", "--type", "problem",
+                    "--title", "Stdin 測試", "--content-file", "-",
+                ],
+                input="> [!tip] 中文標準輸入\n",
+                cwd=str(tmp_path), capture_output=True, text=True, encoding="utf-8", check=True,
+            )
+            saved2 = Path(json.loads(r2.stdout)["saved_path"])
+            self.assertIn("中文標準輸入", saved2.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

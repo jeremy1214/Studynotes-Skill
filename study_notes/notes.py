@@ -66,6 +66,7 @@ def save_note(
 
     date_str = today or date.today().isoformat()
     incoming_tags = _merge_tags([], tags or [])
+    body = body.lstrip("\ufeff")
 
     target_dir = (
         Path(vault_path)
@@ -95,7 +96,7 @@ def save_note(
         elif on_conflict == "overwrite":
             content = render_frontmatter(new_meta, body)
         else:  # append
-            existing_text = target_path.read_text(encoding="utf-8")
+            existing_text = target_path.read_text(encoding="utf-8-sig", errors="replace")
             existing_meta, existing_body = parse_frontmatter(existing_text)
             merged_meta = dict(existing_meta)
             merged_meta.setdefault("title", title.strip())

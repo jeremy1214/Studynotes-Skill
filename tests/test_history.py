@@ -91,6 +91,34 @@ class TestHistory(unittest.TestCase):
             self.assertIn("Plain question", draft)
             self.assertIn("Compact answer", draft)
 
+    def test_list_skips_zero_user_subagents_and_searches_beyond_100_chars(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            # Subagent conversation with 0 USER_INPUT rows
+            sub_dir = tmp_path / "sub-only" / ".system_generated" / "logs"
+            _write_jsonl(
+                sub_dir / "transcript.jsonl",
+                [
+                    {"step_index": 0, "source": "MODEL", "type": "PLANNER_RESPONSE", "created_at": "2026-12-11T02:00:00Z", "content": "Report sent to parent agent."},
+                ],
+            )
+            # Conversation whose keyword appears after char 100
+            long_prompt = ("A" * 120) + " 拉普拉斯轉換重點"
+            long_dir = tmp_path / "conv-long" / ".system_generated" / "logs"
+            _write_jsonl(
+                long_dir / "transcript.jsonl",
+                [
+                    {"step_index": 0, "source": "USER_EXPLICIT", "type": "USER_INPUT", "created_at": "2026-12-11T03:00:00Z", "content": long_prompt},
+                    {"step_index": 1, "source": "MODEL", "type": "PLANNER_RESPONSE", "created_at": "2026-12-11T03:00:05Z", "content": "Answer"},
+                ],
+            )
+
+            all_items = list_conversations(tmp_path)
+            self.assertEqual([i["id"] for i in all_items], ["conv-long"])
+
+            matched = list_conversations(tmp_path, query="拉普拉斯")
+            self.assertEqual([i["id"] for i in matched], ["conv-long"])
+
 
 if __name__ == "__main__":
     unittest.main()

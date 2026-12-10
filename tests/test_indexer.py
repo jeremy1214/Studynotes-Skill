@@ -51,6 +51,32 @@ class TestIndexer(unittest.TestCase):
             idx = (manual_dir / "_Index.md").read_text(encoding="utf-8")
             self.assertIn("[[大二上/微分方程/隨手筆記|隨手筆記]]", idx)
 
+    def test_rebuild_index_handles_unsanitized_course_names_non_utf8_dotdirs_and_stale_index(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            # Critical 1: semester/course with Windows-illegal chars
+            saved = save_note(tmp_path, "2026/Fall", "CS101: Intro", "chapter", "Lec 1", "Body", today="2026-12-11")
+            # Important 2: non-UTF-8 file in Vault should not crash rebuild_index
+            bad_file = tmp_path / "2026_Fall" / "CS101_ Intro" / "chapters" / "legacy_big5.md"
+            bad_file.write_bytes("電子學筆記".encode("cp950"))
+            # Important 5a: arbitrary dot-directory should be ignored
+            dot_dir = tmp_path / ".smart-env"
+            dot_dir.mkdir()
+            (dot_dir / "cache.md").write_text("# cache\n", encoding="utf-8")
+
+            stats = rebuild_index(tmp_path)
+            self.assertEqual(stats["courses"], 1)
+            idx_path = tmp_path / "2026_Fall" / "CS101_ Intro" / "_Index.md"
+            self.assertTrue(idx_path.is_file())
+            home = (tmp_path / "Home.md").read_text(encoding="utf-8")
+            self.assertIn("[[2026_Fall/CS101_ Intro/_Index|CS101: Intro]]", home)
+
+            # Important 5b: removing all notes in a course deletes its stale auto-generated _Index.md
+            saved.unlink()
+            bad_file.unlink()
+            rebuild_index(tmp_path)
+            self.assertFalse(idx_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

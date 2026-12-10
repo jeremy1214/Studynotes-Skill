@@ -42,7 +42,7 @@ def _load_full_map(full_path: Path) -> dict[int, dict[str, Any]]:
     return mapping
 
 
-def _iter_clean_messages(logs_dir: Path) -> list[dict[str, str]]:
+def _iter_clean_messages(logs_dir: Path, hydrate_full: bool = True) -> list[dict[str, str]]:
     compact_path = logs_dir / "transcript.jsonl"
     if not compact_path.is_file():
         return []
@@ -82,7 +82,7 @@ def _iter_clean_messages(logs_dir: Path) -> list[dict[str, str]]:
             continue
 
         truncated = row.get("truncated_fields")
-        if isinstance(truncated, list) and "content" in truncated:
+        if hydrate_full and isinstance(truncated, list) and "content" in truncated:
             if full_map is None:
                 full_map = _load_full_map(full_path)
             step_idx = row.get("step_index")
@@ -113,30 +113,37 @@ def list_conversations(
 ) -> list[dict[str, str | int]]:
     """Scan local Antigravity conversations and return filtered metadata summaries."""
     root = Path(brain_dir)
-    if not root.is_dir():
+    try:
+        children = list(root.iterdir()) if root.is_dir() else []
+    except OSError:
         return []
 
     q = query.strip().lower()
     results: list[dict[str, str | int]] = []
 
-    for child in root.iterdir():
-        if not child.is_dir():
-            continue
-        logs_dir = child / ".system_generated" / "logs"
-        if not (logs_dir / "transcript.jsonl").is_file():
+    for child in children:
+        try:
+            if not child.is_dir():
+                continue
+            logs_dir = child / ".system_generated" / "logs"
+            if not (logs_dir / "transcript.jsonl").is_file():
+                continue
+        except OSError:
             continue
 
-        msgs = _iter_clean_messages(logs_dir)
-        if not msgs:
+        msgs = _iter_clean_messages(logs_dir, hydrate_full=False)
+        user_msgs = [m["text"] for m in msgs if m["role"] == "User"]
+        if not user_msgs:
             continue
 
-        first_user = next((m["text"] for m in msgs if m["role"] == "User"), "")
-        preview = " ".join(first_user.split())[:100]
+        preview = " ".join(user_msgs[0].split())[:100]
         date_str = (msgs[-1]["created_at"] or msgs[0]["created_at"])[:10]
         sort_ts = msgs[-1]["created_at"] or msgs[0]["created_at"]
 
-        if q and q not in preview.lower() and q not in child.name.lower():
-            continue
+        if q:
+            searchable = child.name.lower() + "\n" + "\n".join(u.lower() for u in user_msgs)
+            if q not in searchable:
+                continue
 
         results.append(
             {

@@ -14,7 +14,7 @@ from study_notes.notes import save_note
 
 
 def _ensure_utf8_stdio() -> None:
-    for stream in (sys.stdout, sys.stderr):
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             try:
                 stream.reconfigure(encoding="utf-8")
@@ -98,9 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg_path = Path(args.config) if args.config else None
         vault = resolve_vault_path(args.vault, cfg_path)
         if args.content_file == "-":
-            body = sys.stdin.read()
+            body = sys.stdin.read().lstrip("\ufeff")
         else:
-            body = Path(args.content_file).read_text(encoding="utf-8")
+            body = Path(args.content_file).read_text(encoding="utf-8-sig")
 
         tags = [t.strip() for t in args.tags.split(",") if t.strip()]
         saved_path = save_note(
