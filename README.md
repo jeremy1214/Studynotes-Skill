@@ -1,55 +1,71 @@
-# noterManager (`study_notes`)
+# Study Notes (`noterManager` / Antigravity Plugin)
 
-一個零第三方執行依賴的 Python CLI 工具，用於將學習筆記整理成結構化的 Obsidian Vault、自動重建課程目錄（MOC）與總覽頁，並支援從本機 Antigravity 對話紀錄匯出乾淨的問答草稿。
+一個零第三方執行依賴的 **Antigravity Plugin** 與 Python CLI 工具，用於將學習對話整理成結構化的 Obsidian Flavored Markdown 筆記、自動重建各科目錄（MOC）與總覽頁，並支援從本機 Antigravity 對話紀錄匯出乾淨的問答草稿。
 
 ## 功能特色
 
+- **開箱即用的 Antigravity Plugin**：內建 `/study-note` Skill，裝進 `~/.gemini/config/plugins/` 即可在任意對話中直接歸檔筆記或遷移歷史對話。
 - **非破壞性寫入筆記**：支援 `append`（預設，自動合併標籤與附加 `## 補充` 區塊）、`new`（自動遞增檔名如 `-2`）與 `overwrite` 三種衝突策略。
 - **自動重建 MOC 索引**：掃描整個 Vault 的 Markdown 筆記，以自然排序產生各科目的 `_Index.md` 與根目錄的 `Home.md`，並自動清理空課程殘留的自動索引檔。
-- **零依賴 YAML Frontmatter**：純標準函式庫實作 Frontmatter 解析/序列化與 Windows 安全檔名淨化。
+- **零依賴 YAML Frontmatter**：純標準函式庫實作 Frontmatter 解析/序列化與跨平台安全檔名淨化。
 - **Antigravity 對話紀錄匯出**：可依關鍵字搜尋本機 Antigravity 對話，並將指定對話擷取為乾淨的 User/Assistant Markdown 草稿（自動還原被截斷的長訊息）。
-- **跨目錄免安裝執行**：可透過 `python run_cli.py` 從任意工作目錄直接呼叫。
 
 ## 環境需求
 
 - **Python 3.10+**（執行期僅使用 Python 標準函式庫，無需額外安裝套件）
-- **pytest**（僅執行單元測試時需要）
+- **Obsidian**（開啟產生的 Vault 資料夾即可瀏覽筆記）
 
-## 快速開始
+## 安裝為 Antigravity Plugin
 
-### 1. 初始化 Obsidian Vault
+將整個 repository 複製（或下載解壓）到 Antigravity 的全域 plugins 目錄：
 
-```bash
-python run_cli.py init --vault "D:\University\StudyNotes"
-```
+- **Windows (PowerShell)**：
+  ```powershell
+  git clone <repo-url> "$env:USERPROFILE\.gemini\config\plugins\study-notes"
+  ```
+- **macOS / Linux**：
+  ```bash
+  git clone <repo-url> ~/.gemini/config/plugins/study-notes
+  ```
 
-執行後會建立：
+安裝完成後，Antigravity 會在下一個對話輪次自動載入 `study-notes` Plugin 與 `/study-note` Skill。
+
+### 首次使用
+
+直接在新對話中輸入 `/study-note`（或說「幫我存筆記」）：
+- 若尚未設定 Vault 路徑，Agent 會先詢問你想存放筆記的位置（預設為 `~/StudyNotes`），並自動執行初始化。
+- 也可以先手動初始化自己的 Obsidian Vault：
+  ```bash
+  python run_cli.py init --vault "/path/to/your/StudyNotes"
+  ```
+
+執行 `init` 後會建立：
 - 指定目錄下的 `Home.md`（讀書筆記總覽）
 - `Obsidian_Setup_Guide.md`（Obsidian 快速上手與美化指南）
-- 專案根目錄下的 `config.json`（記錄預設 `vault_path`，已列入 `.gitignore`）
+- Plugin 根目錄下的 `config.json`（記錄你的 `vault_path`，已列入 `.gitignore`）
 
 > 若已存在上述檔案且想強制覆寫，可加上 `--force`。
 
-### 2. Vault 路徑解析優先順序
+## Vault 路徑解析優先順序
 
 所有需要讀取 Vault 的指令皆依以下優先順序決定路徑：
 
 1. CLI 參數 `--vault <PATH>`
 2. 環境變數 `STUDY_NOTES_VAULT`
 3. 設定檔 `config.json` 中的 `vault_path`（可用 `--config <PATH>` 指定其他設定檔）
-4. 預設值：`D:\University\StudyNotes`
+4. 跨平台預設值：`~/StudyNotes`（`Path.home() / "StudyNotes"`）
 
 也可參考 [`config.example.json`](config.example.json) 複製為 `config.json` 後自行修改路徑：
 
 ```json
 {
-  "vault_path": "D:\\Path\\To\\Your\\StudyNotes"
+  "vault_path": "/path/to/your/StudyNotes"
 }
 ```
 
 ## CLI 指令參考
 
-可使用 `python run_cli.py <command>` 或在專案根目錄執行 `python -m study_notes <command>`。
+可使用 `python run_cli.py <command>`（支援任意工作目錄呼叫）或在專案根目錄執行 `python -m study_notes <command>`。
 
 ### `init` — 初始化 Vault 與設定檔
 
@@ -75,10 +91,10 @@ python run_cli.py save \
 
 | 參數 | 必填 | 說明 |
 | --- | --- | --- |
-| `--semester` | 是 | 學期名稱（例如 `大二上`） |
+| `--semester` | 是 | 學期名稱（例如 `大二上`、`2026-Fall`） |
 | `--course` | 是 | 科目名稱（例如 `電子學1`） |
 | `--type` | 是 | 筆記類型：`chapter`（章節重點）、`problem`（錯題與解題）、`cheatsheet`（考前總整理） |
-| `--title` | 是 | 筆記標題（也會作為檔名，並自動淨化 Windows 非法字元） |
+| `--title` | 是 | 筆記標題（也會作為檔名，並自動淨化非法字元） |
 | `--content-file` | 是 | UTF-8 Markdown 內文檔路徑；傳入 `-` 可從標準輸入（stdin）讀取 |
 | `--chapter` | 否 | 章節標籤（例如 `Ch05`），用於目錄排序與顯示 |
 | `--tags` | 否 | 逗號分隔的標籤清單 |
@@ -145,8 +161,15 @@ source_conversation_id: "<optional-id>"
 ## 專案結構
 
 ```text
-noterManager/
+study-notes/
+├── plugin.json               # Antigravity Plugin manifest
+├── LICENSE                   # MIT License
+├── README.md                 # 安裝與使用說明
+├── config.example.json       # Vault 設定範本
 ├── run_cli.py                # 跨目錄零安裝 CLI 入口
+├── skills/
+│   └── study-note/
+│       └── SKILL.md          # /study-note Skill 定義
 ├── study_notes/
 │   ├── __init__.py           # 套件版本資訊
 │   ├── __main__.py           # 支援 python -m study_notes
@@ -156,11 +179,17 @@ noterManager/
 │   ├── notes.py              # 非破壞性筆記寫入與衝突處理
 │   ├── indexer.py            # _Index.md 與 Home.md 索引重建器
 │   └── history.py            # Antigravity 對話紀錄掃描與草稿擷取
-└── tests/                    # pytest 單元測試套件
+└── tests/                    # 單元與打包驗證測試套件
 ```
 
 ## 測試
 
+使用內建 `unittest`（零依賴）或 `pytest` 皆可執行完整測試：
+
 ```bash
-pytest
+python -m unittest discover -s tests -v
 ```
+
+## 授權
+
+本專案採用 [MIT License](LICENSE) 授權。

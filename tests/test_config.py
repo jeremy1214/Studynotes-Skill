@@ -67,8 +67,8 @@ class TestConfig(unittest.TestCase):
             cfg = tmp_path / "config.json"
             init_vault(vault, config_path=cfg, force=False)
             guide_text = (vault / "Obsidian_Setup_Guide.md").read_text(encoding="utf-8")
-            self.assertIn(str(vault), guide_text)
-            self.assertNotIn(r"D:\University\StudyNotes", guide_text)
+            self.assertIn(f"`{vault}`", guide_text)
+            self.assertNotIn("{vault_path}", guide_text)
 
 
 if __name__ == "__main__":
