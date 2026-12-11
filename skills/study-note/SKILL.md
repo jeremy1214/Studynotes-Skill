@@ -23,7 +23,7 @@ Before running `save` for the first time, check whether a Vault is configured (a
 
 If none is configured yet:
 1. Ask the user where they want their Obsidian Vault stored (suggest `~/StudyNotes` as the default).
-2. Run:
+2. Run (using `BypassSandbox: true` when writing outside the active workspace):
    ```text
    python "<plugin-root>/run_cli.py" init --vault "<vault-path>"
    ```

@@ -70,6 +70,53 @@ class TestConfig(unittest.TestCase):
             self.assertIn(f"`{vault}`", guide_text)
             self.assertNotIn("{vault_path}", guide_text)
 
+    def test_resolve_vault_path_expands_tilde_in_cli_env_and_config(self):
+        expected = Path.home() / "MyStudyNotes"
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            cfg = tmp_path / "config.json"
+            cfg.write_text(json.dumps({"vault_path": "~/MyStudyNotes"}), encoding="utf-8")
+
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("STUDY_NOTES_VAULT", None)
+                self.assertEqual(resolve_vault_path(None, cfg), expected)
+
+            with patch.dict(os.environ, {"STUDY_NOTES_VAULT": "~/MyStudyNotes"}, clear=False):
+                self.assertEqual(resolve_vault_path(None, tmp_path / "missing.json"), expected)
+
+            self.assertEqual(resolve_vault_path("~/MyStudyNotes", tmp_path / "missing.json"), expected)
+
+    def test_resolve_vault_path_handles_utf8_bom_non_dict_json_and_blank_cli(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            bom_cfg = tmp_path / "bom_config.json"
+            bom_cfg.write_bytes(
+                ("\ufeff" + json.dumps({"vault_path": str(tmp_path / "bom_vault")})).encode("utf-8")
+            )
+            bad_cfg = tmp_path / "bad_config.json"
+            bad_cfg.write_text("[]", encoding="utf-8")
+
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("STUDY_NOTES_VAULT", None)
+                self.assertEqual(resolve_vault_path("   ", bom_cfg), tmp_path / "bom_vault")
+                self.assertEqual(resolve_vault_path(None, bad_cfg), DEFAULT_VAULT_PATH)
+
+    def test_init_vault_expands_tilde_and_resolves_relative_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            cfg = tmp_path / "config.json"
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(tmp_path)
+                created = init_vault(Path("rel_vault"), config_path=cfg, force=False)
+            finally:
+                os.chdir(old_cwd)
+
+            saved_vault = Path(json.loads(cfg.read_text(encoding="utf-8"))["vault_path"])
+            self.assertTrue(saved_vault.is_absolute())
+            self.assertEqual(created["vault"], saved_vault)
+            self.assertEqual(saved_vault.name, "rel_vault")
+
 
 if __name__ == "__main__":
     unittest.main()

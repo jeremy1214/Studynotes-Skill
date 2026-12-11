@@ -43,20 +43,23 @@ def resolve_vault_path(
     config_path: Path | None = None,
 ) -> Path:
     """Resolve Vault path: CLI arg > STUDY_NOTES_VAULT env > config.json > default."""
-    if cli_vault:
-        return Path(cli_vault)
+    if cli_vault is not None:
+        cli_val = str(cli_vault).strip()
+        if cli_val:
+            return Path(cli_val).expanduser()
 
     env_val = os.environ.get("STUDY_NOTES_VAULT", "").strip()
     if env_val:
-        return Path(env_val)
+        return Path(env_val).expanduser()
 
     cfg_file = config_path if config_path is not None else DEFAULT_CONFIG_PATH
     if cfg_file.is_file():
         try:
-            data = json.loads(cfg_file.read_text(encoding="utf-8"))
-            cfg_vault = str(data.get("vault_path", "")).strip()
-            if cfg_vault:
-                return Path(cfg_vault)
+            data = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
+            if isinstance(data, dict):
+                cfg_vault = str(data.get("vault_path", "")).strip()
+                if cfg_vault:
+                    return Path(cfg_vault).expanduser()
         except (json.JSONDecodeError, OSError):
             pass
 
@@ -69,7 +72,9 @@ def init_vault(
     force: bool = False,
 ) -> dict[str, Path]:
     """Initialize Obsidian Vault directory, config.json, Home.md, and setup guide."""
-    vault = Path(vault_path)
+    vault = Path(vault_path).expanduser()
+    if not vault.is_absolute():
+        vault = vault.resolve()
     vault.mkdir(parents=True, exist_ok=True)
 
     cfg_file = config_path if config_path is not None else DEFAULT_CONFIG_PATH
