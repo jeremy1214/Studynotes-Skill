@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-RUN_CLI = Path(r"D:\Tools\noterManager\run_cli.py")
+RUN_CLI = Path(__file__).resolve().parent.parent / "run_cli.py"
 
 
 class TestCLI(unittest.TestCase):

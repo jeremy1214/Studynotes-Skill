@@ -57,6 +57,19 @@ class TestConfig(unittest.TestCase):
             init_vault(vault, config_path=cfg, force=True)
             self.assertIn("Minimal", guide.read_text(encoding="utf-8"))
 
+    def test_default_vault_path_is_cross_platform_home(self):
+        self.assertEqual(DEFAULT_VAULT_PATH, Path.home() / "StudyNotes")
+
+    def test_init_vault_interpolates_vault_path_in_setup_guide(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp_path = Path(td)
+            vault = tmp_path / "MyCustomVault"
+            cfg = tmp_path / "config.json"
+            init_vault(vault, config_path=cfg, force=False)
+            guide_text = (vault / "Obsidian_Setup_Guide.md").read_text(encoding="utf-8")
+            self.assertIn(str(vault), guide_text)
+            self.assertNotIn(r"D:\University\StudyNotes", guide_text)
+
 
 if __name__ == "__main__":
     unittest.main()
