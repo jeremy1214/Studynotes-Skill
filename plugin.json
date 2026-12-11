@@ -1,0 +1,11 @@
+{
+  "name": "study-notes",
+  "displayName": "Study Notes",
+  "version": "0.2.0",
+  "description": "Distill study conversations into exam-ready Obsidian Flavored Markdown notes, auto-sync course MOC indices, and migrate past Antigravity study chats.",
+  "suggestedPrompts": [
+    "Save the key concepts and formulas from this study session to my Obsidian vault",
+    "Turn the problem we just solved into a self-test mistake note with collapsed steps",
+    "Search my past Antigravity conversations and migrate a study chat into Obsidian notes"
+  ]
+}
