@@ -1,3 +1,30 @@
+# Python bytecode & build artifacts
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test, coverage & linter caches
 .pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# Local personal config & tool runtime files
+config.json
+.github/modernize/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
