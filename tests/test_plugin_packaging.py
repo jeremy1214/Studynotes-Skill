@@ -25,8 +25,12 @@ ALLOWED_PLUGIN_KEYS = {
 
 FORBIDDEN_PERSONAL_STRINGS = (
     r"D:\Tools\noterManager",
+    "D:/Tools/noterManager",
     r"D:\University\StudyNotes",
+    "D:/University/StudyNotes",
     r"C:\Users\jerem",
+    "C:/Users/jerem",
+    "jerem",
 )
 
 
@@ -38,6 +42,7 @@ class TestPluginPackaging(unittest.TestCase):
         self.assertIsInstance(data, dict)
         self.assertTrue(set(data.keys()).issubset(ALLOWED_PLUGIN_KEYS))
         self.assertEqual(data.get("name"), "study-notes")
+        self.assertTrue(str(data.get("displayName", "")).strip())
         self.assertEqual(data.get("version"), __version__)
         self.assertTrue(str(data.get("description", "")).strip())
         prompts = data.get("suggestedPrompts")

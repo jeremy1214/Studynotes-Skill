@@ -65,7 +65,7 @@
 
 ## CLI 指令參考
 
-可使用 `python run_cli.py <command>`（支援任意工作目錄呼叫）或在專案根目錄執行 `python -m study_notes <command>`。
+可使用 `python <plugin-root>/run_cli.py <command>`（macOS / Linux 若無 `python` 請改用 `python3`，支援任意工作目錄呼叫）或在專案根目錄執行 `python -m study_notes <command>`。
 
 ### `init` — 初始化 Vault 與設定檔
 

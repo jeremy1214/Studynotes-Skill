@@ -31,10 +31,10 @@ _SETUP_GUIDE_TEMPLATE = """# Obsidian 美化與快速上手指南
 - **Border**（卡片式質感、接近 Notion 風格）
 
 ## 3. 考前複習必學快捷鍵
-- `Ctrl + O`：快速切換任意章節或錯題（支援模糊搜尋中文與章節名）
-- `Ctrl + Shift + F`：全庫搜尋（例如直接搜 `gm`、`BJT`、`Laplace`）
+- `Ctrl + O`（macOS：`Cmd + O`）：快速切換任意章節或錯題（支援模糊搜尋中文與章節名）
+- `Ctrl + Shift + F`（macOS：`Cmd + Shift + F`）：全庫搜尋（例如直接搜 `gm`、`BJT`、`Laplace`）
 - 點擊 **解題步驟** 的摺疊區塊（`> [!example]-`）：先自己想做法，再展開核對詳解
-- 隨時可以在筆記裡按 `Ctrl + V` 貼上電路圖或題目截圖；未來再次 `/study-note` 補充同名筆記時，預設會以 `append` 模式加在文末，不會覆蓋你的手動筆記。
+- 隨時可以在筆記裡按 `Ctrl + V`（macOS：`Cmd + V`）貼上電路圖或題目截圖；未來再次 `/study-note` 補充同名筆記時，預設會以 `append` 模式加在文末，不會覆蓋你的手動筆記。
 """
 
 
@@ -93,7 +93,7 @@ def init_vault(
     guide_file = vault / "Obsidian_Setup_Guide.md"
     if force or not guide_file.exists():
         guide_file.write_text(
-            _SETUP_GUIDE_TEMPLATE.format(vault_path=vault),
+            _SETUP_GUIDE_TEMPLATE.replace("{vault_path}", str(vault)),
             encoding="utf-8",
             newline="\n",
         )
