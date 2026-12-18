@@ -33,7 +33,7 @@ If none is configured yet:
 
 If an `obsidian-markdown` skill is installed in this environment, you may also consult it; otherwise follow these self-contained rules:
 
-- **Text + KaTeX LaTeX (`$...$` inline, `$$...$$` display) + Mermaid diagrams (` ```mermaid `)** only (no binary image copying).
+- **Text + KaTeX LaTeX (`$...$` inline, `$$...$$` display) + Mermaid diagrams (` ```mermaid `) + ASCII/Unicode schematics (` ```text `)** only (no binary image copying).
 - **Obsidian Callouts** for fast exam scanning:
   - `> [!abstract] 核心觀念`
   - `> [!note] 關鍵公式`
@@ -43,9 +43,50 @@ If an `obsidian-markdown` skill is installed in this environment, you may also c
 - **Internal links**: use `[[wikilinks]]` (escape pipes as `[[Note\|Alias]]` inside Markdown tables).
 - **No YAML frontmatter in the body file**: the CLI generates and merges YAML frontmatter automatically.
 
+## Exhaustive Explanation Standard (鉅細靡遺講解)
+
+Write every note so a student reviewing months later can understand the complete reasoning **from the note alone**, without reopening the chat. Distill out chat filler, greetings, tool logs, and unverified dead ends — never compress away the reasoning itself.
+
+Every note MUST include these depth layers wherever formulas, rules, or derivations appear:
+
+1. **First-Principles & Intuition (為什麼):** For every rule, transformation, or method, explain *why* it holds physically or mathematically (e.g., superposition makes DC sources AC ground; differential operator annihilation explains why duplicated terms vanish).
+2. **Symbol & Assumption Glossary:** For every introduced formula, define every symbol, its physical/mathematical meaning, typical values/units when relevant, and explicit validity conditions/assumptions (never leave cells as unexplained `—`).
+3. **Line-by-Line Derivations:** Show every intermediate algebraic, KVL/KCL, or calculus step (e.g., product rule expansion, substitution, factoring) with a brief inline note of *which rule or identity* is applied at each step. Never jump directly from setup to final expression.
+4. **Cause-and-Effect & Limiting Cases:** Explain how changing key parameters shifts system behavior (e.g., feedback loops, trade-offs, extreme limits such as $R_E \to 0$ or $g_m R_E \gg 1$).
+5. **Verification / Sanity Check:** For `problem` notes and major derivations, finish with an explicit check (plugging initial/boundary conditions back in, checking units/dimensions, or verifying limiting behavior).
+
+## Visual-First Representation (圖像化呈現)
+
+Whenever a concept has structure, flow, branching, feedback, topology, or comparison, **visualize it instead of relying on prose alone**. Every note MUST include at least one diagram; complex `chapter` or `problem` notes should include a dedicated visual for each distinct mechanism, topology, or decision rule.
+
+### Concept-to-Visual Mapping
+
+| Content Pattern (Observable Predicate) | Required Visual Format |
+| :--- | :--- |
+| Multi-step workflow, derivation pipeline, or decision/branching rule | Mermaid `flowchart TD` or `flowchart LR` |
+| Feedback loop, causal cycle, or operating-mode transitions | Mermaid `flowchart LR` (cycle) or `stateDiagram-v2` |
+| Time-ordered interactions, handshakes, or call sequences | Mermaid `sequenceDiagram` |
+| Concept taxonomy or chapter knowledge map | Mermaid `mindmap` |
+| Quantitative curve, trend, or response shape | Mermaid `xychart-beta` |
+| Circuit topology, equivalent model, memory layout, or spatial/geometric sketch | Fenced ` ```text ` ASCII/Unicode schematic with labeled nodes, currents, and polarities |
+| Formula/symbol glossary, design trade-offs, or wrong-vs-right pitfall comparison | Structured Markdown table (every cell explicitly filled or explained) |
+
+### Obsidian Visual Safety Rules
+
+- **Quote Mermaid labels with special characters:** Always wrap labels containing `:`, `()`, `[]`, `,`, or math symbols in double quotes — e.g. `B["1. DC 分析<br/>求 Q-point (I_C, V_CE)"]`.
+- **No raw LaTeX inside Mermaid:** Use plain Unicode (`r_π`, `β`, `Δ`, `≈`, `→`, `≥`) and `<br/>` line breaks inside Mermaid labels so Obsidian renders cleanly.
+- **Keep diagrams focused:** Aim for 4–12 nodes per diagram; split complex topics into multiple focused diagrams rather than one crowded graph.
+- **Verify ASCII schematic node isolation:** When drawing circuits or 2-port models in ASCII/Unicode, never join electrically separate nodes on the same horizontal wire (e.g., keep Base input and Collector output as separate upper branches with Emitter on the lower common bus).
+
+## Structural Blueprints by `--type`
+
+- **`chapter` (章節重點):** `> [!abstract] 核心觀念` → Overall concept/workflow diagram (Mermaid) → Deep-dive sections (intuition + symbol/assumption table + topology/mechanism visuals + line-by-line derivations + cause-and-effect/limiting cases) → Complete comparison table → `> [!warning] 易錯點`.
+- **`problem` (錯題與解題):** Problem statement → `> [!abstract] 核心觀念` → Pattern/decision flowchart (Mermaid) showing how to recognize the trap and choose the right method → Wrong-vs-Right pitfall analysis (table + `> [!warning] 易錯點` explaining *why* the wrong attempt fails) → `> [!note] 關鍵公式` & `> [!tip] 解題套路` → Collapsed `> [!example]- 解題步驟（點開看詳解）` with line-by-line steps + explicit Verification/Sanity Check.
+- **`cheatsheet` (考前總整理):** High-level decision tree / map (Mermaid) → Formula + symbol + validity-condition tables → Comparison & high-frequency trap tables.
+
 ## Workflow 1: Save Notes from Current Conversation
 
-1. **Distill, never dump raw chat:** Remove greetings, filler, tool outputs, and wrong dead-end attempts. Keep only verified concepts, formulas, step-by-step derivations, and pitfalls.
+1. **Distill noise, expand reasoning:** Remove greetings, filler, tool outputs, and wrong dead-end attempts (except intentional "Wrong vs. Right" pitfall analyses in `problem` notes). Apply the **Exhaustive Explanation Standard**, **Visual-First Representation**, and matching **Structural Blueprint** above.
 2. **Infer metadata from context** (ask the user only if genuinely ambiguous):
    - `--semester`: e.g. `大二上` or `2026-Fall`
    - `--course`: e.g. `電子學1`, `微分方程`, `Linear Algebra`
