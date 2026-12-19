@@ -43,6 +43,16 @@ If an `obsidian-markdown` skill is installed in this environment, you may also c
 - **Internal links**: use `[[wikilinks]]` (escape pipes as `[[Note\|Alias]]` inside Markdown tables).
 - **No YAML frontmatter in the body file**: the CLI generates and merges YAML frontmatter automatically.
 
+### Obsidian KaTeX & Markdown Table Safety Rules
+
+- **Every `\left` and `\right` MUST be immediately followed by a valid delimiter** (`.`, `(`, `)`, `[`, `]`, `\{`, `\}`, `\lvert`, `\rvert`, `\vert`, `\lVert`, `\rVert`). Never write bare `\left` or `\right` directly before `_`, `^`, space, or text (e.g., `\right_0^\infty` breaks KaTeX; always write `\left. e^{-st}f(t) \right\rvert_0^\infty`).
+- **Never write bare `|` or `\|` inside LaTeX math in Markdown tables:** Markdown parses bare `|` as a table column separator, while `\|` renders as a *double* vertical bar ($\Vert$) in KaTeX instead of a single bar. Use zero-pipe LaTeX commands instead (safe in both tables and regular text):
+  - **Evaluation bar (定積分求值):** `\left. F(t) \right\rvert_0^\infty` or `\Big\rvert_0^\infty` (never `\right_0^\infty`, `\right|_0^\infty`, or `\right\|_0^\infty`)
+  - **Absolute value / magnitude:** `\lvert f(t) \rvert` or `\vert Z(s) \vert` (never `|f(t)|` or `\|f(t)\|`)
+  - **Norm / double bar:** `\lVert x \rVert` or `\Vert` (never `||x||` or `\|x\|`)
+  - **Conditional probability / set-builder:** `P(A \mid B)`, `\{x \mid x > 0\}` (never `|`)
+  - **Parallel circuits:** `R_C \parallel r_o` (never `||`)
+
 ## Exhaustive Explanation Standard (鉅細靡遺講解)
 
 Write every note so a student reviewing months later can understand the complete reasoning **from the note alone**, without reopening the chat. Distill out chat filler, greetings, tool logs, and unverified dead ends — never compress away the reasoning itself.
