@@ -83,7 +83,26 @@ Whenever a concept has structure, flow, branching, feedback, topology, or compar
 
 ### Obsidian Visual Safety Rules
 
-- **Quote Mermaid labels with special characters:** Always wrap labels containing `:`, `()`, `[]`, `,`, or math symbols in double quotes — e.g. `B["1. DC 分析<br/>求 Q-point (I_C, V_CE)"]`.
+- **Quote Mermaid flowchart/diagram labels with special characters:** Always wrap labels containing `:`, `()`, `[]`, `{}`, `,`, or math symbols in double quotes inside an explicit node ID and shape — e.g. `B["1. DC 分析<br/>求 Q-point (I_C, V_CE)"]`.
+- **Mermaid `mindmap` delimiter safety (CRITICAL):** In `mindmap`, half-width `()`, `[]`, `{}` are parsed as **node shape delimiters** (`(...)` rounded, `((...))` circle, `[...]` square, `{{...}}` hexagon, `)(` cloud) — leaving them in bare text causes either a parse error (`n(k-1)+1 空指標`, `ee[j] 正向 max`, `(h(x)+i)%b`) or silent text truncation (`Insert 上浮 O(log n)` eats `Insert 上浮 O` as the hidden `NODE_ID` and renders only `log n`).
+  - **Rule:** Whenever a `mindmap` node contains ANY half-width `(`, `)`, `[`, `]`, `{`, `}` (complexity `O(n log n)` / `Ω(n log n)`, math `n(k-1)+1` / `2^(i-1)` / `(h(x)+i)%b`, array index `ee[j]`, or notes `DFS (Stack/遞迴)`), write it with an **explicit ASCII `nodeId` + shape + double quotes**: `id["..."]` or `id("...")`.
+  - **Never** write bare quotes (`"O(n)"`) or a shape without a `nodeId` (`["O(n)"]`) in `mindmap` — both fail to parse.
+  - **Frameless nodes** are valid only when the line contains **zero** half-width `()`, `[]`, `{}` (use full-width `（）` for plain annotations if you want no box):
+    ```mermaid
+    mindmap
+      root(("資料結構考前重點"))
+        Heap
+          h1["Insert 上浮 O(log n)"]
+          h2["Build Heap O(n)"]
+        Tree
+          t1["k-ary Tree: n(k-1)+1 空指標"]
+          t2["第 i 層最多 2^(i-1) 節點"]
+        Graph
+          DFS（Stack / 遞迴）
+          g1["正向 ee[j] 取 max"]
+        Hashing
+          x1["Linear Probing: (h(x)+i)%b"]
+    ```
 - **No raw LaTeX inside Mermaid:** Use plain Unicode (`r_π`, `β`, `Δ`, `≈`, `→`, `≥`) and `<br/>` line breaks inside Mermaid labels so Obsidian renders cleanly.
 - **Keep diagrams focused:** Aim for 4–12 nodes per diagram; split complex topics into multiple focused diagrams rather than one crowded graph.
 - **Verify ASCII schematic node isolation:** When drawing circuits or 2-port models in ASCII/Unicode, never join electrically separate nodes on the same horizontal wire (e.g., keep Base input and Collector output as separate upper branches with Emitter on the lower common bus).
